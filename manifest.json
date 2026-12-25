@@ -1,0 +1,10 @@
+{
+  "name": "SiMiJel ISCC - Sistem Ketelusuran Minyak Jelantah",
+  "short_name": "SiMiJel ISCC",
+  "description": "Aplikasi pencatatan dan ketelusuran minyak jelantah (UCO) sesuai standar ISCC dengan watermark foto Timestamp & GPS.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#047857",
+  "orientation": "portrait-primary"
+}
