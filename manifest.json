@@ -1,6 +1,6 @@
 {
-  "name": "SiMiJel ISCC - Sistem Ketelusuran Minyak Jelantah",
-  "short_name": "SiMiJel ISCC",
+  "name": "DIRAKA MULTI RESOURCES - Sistem Ketelusuran Minyak Jelantah",
+  "short_name": "DIRAKA MULTI RESOURCES - UCO",
   "description": "Aplikasi pencatatan dan ketelusuran minyak jelantah (UCO) sesuai standar ISCC dengan watermark foto Timestamp & GPS.",
   "start_url": "./index.html",
   "display": "standalone",
