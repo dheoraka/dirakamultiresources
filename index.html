@@ -2686,8 +2686,19 @@ function applyInvoiceWatermark() {
   }
 
   syncWatermarkUI();
-  const wmObserver = new MutationObserver(() => applyInvoiceWatermark());
-  wmObserver.observe(document.body, { childList: true, subtree: true });
+ let wmRunning = false;
+const wmObserver = new MutationObserver(() => {
+  if (wmRunning) return;
+  wmRunning = true;
+  wmObserver.disconnect();
+  try {
+    applyInvoiceWatermark();
+  } finally {
+    wmRunning = false;
+    wmObserver.observe(document.body, { childList: true, subtree: true });
+  }
+});
+wmObserver.observe(document.body, { childList: true, subtree: true });
 </script>
   
 <style>
