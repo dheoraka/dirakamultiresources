@@ -2587,7 +2587,10 @@ function saveState() {
   });
 
   window.fbDB = db;
-  <style>
+
+</script>
+  
+<style>
 .invoice-watermark-img {
   position: absolute;
   top: 50%;
@@ -2609,26 +2612,5 @@ function saveState() {
   }
 }
 </style>
-</script>
-.invoice-watermark-img {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 240px;
-  max-width: 55%;
-  max-height: 220px;
-  object-fit: contain;
-  opacity: 0.12;
-  pointer-events: none;
-  z-index: 0;
-}
-@media print {
-  .invoice-watermark-img {
-    opacity: 0.10;
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
-  }
-}
 </body>
 </html>
