@@ -841,7 +841,6 @@
             <input type="number" id="setOpeningCash" min="0" step="10000" class="soft-input w-full rounded-xl px-3.5 py-2 text-sm tabular-nums" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-500 mb-1">Tarif Pajak Estimasi (%)</label>
             <input type="number" id="setTaxRate" min="0" max="35" step="0.1" placeholder="0.5" class="soft-input w-full rounded-xl px-3.5 py-2 text-sm tabular-nums" />
           </div>
           <div>
@@ -2326,7 +2325,140 @@ function saveState() {
 
   window.fbDB = db;
   console.log("Sinkronisasi real-time SiMiJel aktif!");
-</script>
+<!-- Layar Login Overlay -->
+<div id="authOverlay" class="fixed inset-0 z-50 bg-slate-900/95 backdrop-blur-sm flex items-center justify-center p-4">
+  <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-sm w-full shadow-2xl space-y-5">
+    <div class="text-center">
+      <h2 class="text-xl font-bold text-slate-900">SiMiJel ISCC</h2>
+      <p class="text-xs text-slate-500 mt-1">Masuk untuk mengakses data operasional</p>
+    </div>
+    <form id="loginForm" class="space-y-3">
+      <div>
+        <label class="text-[11px] font-semibold text-slate-600">Email / Username</label>
+        <input id="authEmail" type="text" required placeholder="email@anda.com atau Analist" class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-[#1F4E46]" />
+      </div>
+      <div>
+        <label class="text-[11px] font-semibold text-slate-600">Kata Sandi</label>
+        <input id="authPass" type="password" required placeholder="••••••••" class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-[#1F4E46]" />
+      </div>
+      <p id="authError" class="text-xs text-red-600 hidden"></p>
+      <button type="submit" class="w-full py-2.5 rounded-xl bg-[#1F4E46] hover:bg-[#163A34] text-white text-sm font-bold transition-colors">
+        Masuk
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- Tombol Keluar (Muncul saat sudah login) -->
+<button id="btnLogout" onclick="window.fbLogout && window.fbLogout()" class="hidden fixed bottom-20 lg:bottom-4 right-4 z-40 px-3 py-1.5 rounded-full bg-slate-900/80 text-white text-[11px] font-semibold shadow-lg hover:bg-slate-900">
+  Keluar
+</button>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+  import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
+  import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+  import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+  const AUDITOR_EMAIL = "analist@diraka.com";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyA8VSM6K0G_SNfVDYg_9eacvGOwoU3x-YM",
+    authDomain: "dirakamultiresources.firebaseapp.com",
+    projectId: "dirakamultiresources",
+    storageBucket: "dirakamultiresources.firebasestorage.app",
+    messagingSenderId: "802622257295",
+    appId: "1:802622257295:web:1f511ef1135aa4a1d118fa",
+    measurementId: "G-RLRE761X54"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const analytics = getAnalytics(app);
+  const db = getFirestore(app);
+  const auth = getAuth(app);
+  const stateRef = doc(db, "simijel_data", "main_state");
+
+  let isUpdatingFromCloud = false;
+  let unsubscribeSnapshot = null;
+  let isAuditor = false;
+
+  const overlay = document.getElementById("authOverlay");
+  const btnLogout = document.getElementById("btnLogout");
+  const loginForm = document.getElementById("loginForm");
+  const authError = document.getElementById("authError");
+
+  // Proses Login (Otomatis dukung username "Analist" tanpa @)
+  loginForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    authError.classList.add("hidden");
+    let email = document.getElementById("authEmail").value.trim();
+    if (!email.includes("@")) {
+      email = email.toLowerCase() + "@diraka.com";
+    }
+    const pass = document.getElementById("authPass").value;
+    try {
+      await signInWithEmailAndPassword(auth, email, pass);
+    } catch (err) {
+      authError.textContent = "Email/username atau kata sandi salah.";
+      authError.classList.remove("hidden");
+    }
+  });
+
+  window.fbLogout = () => signOut(auth);
+
+  // Kirim perubahan ke Firebase (Hanya Admin)
+  window.syncToFirebase = async (currentState) => {
+    if (isUpdatingFromCloud || isAuditor || !auth.currentUser) return;
+    try {
+      await setDoc(stateRef, {
+        payload: JSON.stringify(currentState),
+        updatedAt: new Date().toISOString()
+      });
+    } catch (e) {
+      console.error("Gagal sinkron ke Firebase:", e);
+    }
+  };
+
+  // Pantau status Login
+  onAuthStateChanged(auth, (user) => {
+    if (!user) {
+      overlay.classList.remove("hidden");
+      btnLogout.classList.add("hidden");
+      if (unsubscribeSnapshot) { unsubscribeSnapshot(); unsubscribeSnapshot = null; }
+      return;
+    }
+
+    isAuditor = (user.email.toLowerCase() === AUDITOR_EMAIL.toLowerCase());
+    overlay.classList.add("hidden");
+    btnLogout.classList.remove("hidden");
+
+    if (isAuditor) {
+      document.querySelectorAll('button[data-goto="collect"], button[data-goto="massbalance"], #btnClearDemoBanner').forEach(el => {
+        el.style.display = "none";
+      });
+      if (typeof showToast === "function") {
+        showToast("Mode Auditor (Hanya Lihat)", "info");
+      }
+    }
+
+    if (unsubscribeSnapshot) unsubscribeSnapshot();
+    unsubscribeSnapshot = onSnapshot(stateRef, (snap) => {
+      if (!snap.exists()) return;
+      const data = snap.data();
+      if (!data || !data.payload) return;
+
+      const currentLocal = localStorage.getItem(STORAGE_KEY);
+      if (currentLocal === data.payload) return;
+
+      isUpdatingFromCloud = true;
+      localStorage.setItem(STORAGE_KEY, data.payload);
+      if (typeof loadState === "function") state = loadState();
+      if (typeof renderAll === "function") renderAll();
+      setTimeout(() => { isUpdatingFromCloud = false; }, 300);
+    });
+  });
+
+  window.fbDB = db;
 </script>
 </body>
 </html>
