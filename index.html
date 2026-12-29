@@ -804,6 +804,22 @@
         </div>
       </div>
 
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-soft space-y-3">
+  <div>
+    <h3 class="text-sm font-bold text-slate-900">Watermark Invoice (Gambar)</h3>
+    <p class="text-[11px] text-slate-400">Tampil tipis di tengah kotak deskripsi Invoice &amp; PDF.</p>
+  </div>
+  <div class="flex flex-wrap items-center gap-3">
+    <input id="inpWatermarkFile" type="file" accept="image/*" class="text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-calm-50 file:text-calm-700 hover:file:bg-calm-100" />
+    <button type="button" id="btnRemoveWatermark" class="text-xs font-semibold text-red-600 hover:underline">Hapus Watermark</button>
+  </div>
+  <label class="inline-flex items-center gap-2 text-xs text-slate-600">
+    <input id="chkWatermarkActive" type="checkbox" class="rounded border-slate-300 text-calm-700 focus:ring-calm-700" />
+    Tampilkan watermark di tengah Invoice &amp; PDF
+  </label>
+  <img id="previewWatermark" src="" alt="Preview Watermark" class="hidden max-h-20 object-contain border border-slate-200 rounded-lg p-1 bg-slate-50" />
+</div>
+      
       <!-- Company Profile & Finance Defaults -->
       <form id="settingsForm" class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-soft space-y-4">
         <h3 class="text-sm font-bold text-slate-900">Profil Perusahaan, Gudang &amp; Akuntansi</h3>
@@ -2571,6 +2587,48 @@ function saveState() {
   });
 
   window.fbDB = db;
+  <style>
+.invoice-watermark-img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 240px;
+  max-width: 55%;
+  max-height: 220px;
+  object-fit: contain;
+  opacity: 0.12;
+  pointer-events: none;
+  z-index: 0;
+}
+@media print {
+  .invoice-watermark-img {
+    opacity: 0.10;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+</style>
 </script>
+.invoice-watermark-img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 240px;
+  max-width: 55%;
+  max-height: 220px;
+  object-fit: contain;
+  opacity: 0.12;
+  pointer-events: none;
+  z-index: 0;
+}
+@media print {
+  .invoice-watermark-img {
+    opacity: 0.10;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
 </body>
 </html>
