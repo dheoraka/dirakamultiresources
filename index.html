@@ -2445,26 +2445,31 @@ function saveState() {
  if (isAuditor) {
   document.body.classList.add("auditor-mode");
 
-  // 1. Tambahkan aturan CSS untuk menyembunyikan tombol hapus, aksi tambah/ubah, dan menu Ambil
+  // 1. CSS untuk menyembunyikan & mengunci semua elemen edit/aksi di seluruh tab
   if (!document.getElementById("auditorStyles")) {
     const style = document.createElement("style");
     style.id = "auditorStyles";
     style.textContent = `
-      /* Sembunyikan menu Ambil Jelantah & tombol aksi utama */
+      /* Sembunyikan menu Ambil Jelantah, Mass Balance & tombol aksi utama */
       .auditor-mode [data-tab="collect"],
       .auditor-mode [data-goto="collect"],
       .auditor-mode [data-tab="massbalance"],
       .auditor-mode [data-goto="massbalance"],
       .auditor-mode #btnClearDemoBanner,
-      /* Sembunyikan semua tombol submit form */
       .auditor-mode form button[type="submit"],
-      /* Sembunyikan tombol Hapus di Riwayat & tabel lainnya */
       .auditor-mode button[onclick*="delete"],
       .auditor-mode button[onclick*="remove"],
-      .auditor-mode button[onclick*="hapus"] {
+      .auditor-mode button[onclick*="hapus"],
+      .auditor-mode button[onclick*="edit"],
+      .auditor-mode button[onclick*="Edit"],
+      /* Sembunyikan semua tombol & label upload/aksi di tab Profil */
+      .auditor-mode #tab-settings button,
+      .auditor-mode #tab-settings label[for],
+      .auditor-mode #tab-settings input[type="file"] {
         display: none !important;
       }
-      /* Kunci semua input, select, textarea & area tanda tangan/upload di mode auditor */
+
+      /* Kunci semua input, checkbox, dropdown, textarea & kanvas tanda tangan */
       .auditor-mode #tab-suppliers input,
       .auditor-mode #tab-suppliers select,
       .auditor-mode #tab-suppliers textarea,
@@ -2472,32 +2477,78 @@ function saveState() {
       .auditor-mode #tab-settings select,
       .auditor-mode #tab-settings textarea,
       .auditor-mode #tab-settings canvas,
+      .auditor-mode #tab-settings input[type="checkbox"],
       .auditor-mode #tab-collect input,
       .auditor-mode #tab-collect select,
       .auditor-mode #tab-collect textarea,
       .auditor-mode #tab-collect canvas {
         pointer-events: none !important;
-        opacity: 0.7;
+        opacity: 0.65;
       }
     `;
     document.head.appendChild(style);
   }
 
-  // 2. Sembunyikan juga tombol "Hapus" berbasis teks (seperti di tabel Riwayat)
-  const hideDeleteButtons = () => {
-    document.querySelectorAll("button").forEach(btn => {
-      const txt = btn.textContent.trim().toLowerCase();
-      if (txt === "hapus" || txt === "delete" || txt.startsWith("hapus ")) {
-        btn.style.display = "none";
+  // 2. Sembunyikan tombol berbasis teks, atribut title/aria-label, maupun ikon (pensil/sampah)
+  const blockedTexts = [
+    "tambah supplier",
+    "hapus",
+    "delete",
+    "edit",
+    "ubah",
+    "upload logo",
+    "gambar",
+    "upload",
+    "upload stempel",
+    "backup json",
+    "restore json",
+    "muat data contoh",
+    "kosongkan data"
+  ];
+
+  const hideAuditorActions = () => {
+    document.querySelectorAll("button, a, label").forEach(el => {
+      // Jangan sembunyikan tombol Keluar & navigasi utama
+      if (el.id === "btnLogout" || el.closest("#desktopNav") || el.hasAttribute("data-tab")) return;
+
+      const txt = (el.textContent || "").trim().toLowerCase();
+      const title = (el.getAttribute("title") || "").toLowerCase();
+      const aria = (el.getAttribute("aria-label") || "").toLowerCase();
+      const onclick = (el.getAttribute("onclick") || "").toLowerCase();
+      const html = (el.innerHTML || "").toLowerCase();
+
+      const isBlockedText = blockedTexts.some(word =>
+        txt === word || txt.startsWith(word + " ") || title.includes(word) || aria.includes(word)
+      );
+      const isBlockedIcon =
+        html.includes("trash") ||
+        html.includes("pencil") ||
+        html.includes("square-pen") ||
+        html.includes("edit-");
+      const isBlockedAction =
+        onclick.includes("delete") ||
+        onclick.includes("hapus") ||
+        onclick.includes("edit") ||
+        onclick.includes("backup") ||
+        onclick.includes("restore") ||
+        onclick.includes("clear") ||
+        onclick.includes("seed");
+
+      if (isBlockedText || isBlockedAction || (el.closest("#tab-suppliers") && isBlockedIcon)) {
+        el.style.setProperty("display", "none", "important");
       }
     });
+
+    // Nonaktifkan semua checkbox di tab Profil ("Aktifkan di semua PDF Invoice")
+    document.querySelectorAll('#tab-settings input[type="checkbox"]').forEach(cb => {
+      cb.disabled = true;
+    });
   };
-  hideDeleteButtons();
-  // Pantau perubahan DOM saat tabel dirender ulang
-  const observer = new MutationObserver(hideDeleteButtons);
+
+  hideAuditorActions();
+  const observer = new MutationObserver(hideAuditorActions);
   observer.observe(document.body, { childList: true, subtree: true });
 
-  // 3. Kunci permanen fungsi hapus/edit state agar tidak bisa diubah walau lewat console
   if (typeof showToast === "function") {
     showToast("Mode Auditor (Hanya Lihat)", "info");
   }
