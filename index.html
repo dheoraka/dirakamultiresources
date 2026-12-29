@@ -2587,7 +2587,96 @@ function saveState() {
   });
 
   window.fbDB = db;
+// === FITUR WATERMARK INVOICE ===
+  const WM_KEY = "simijel_invoice_watermark";
+  const WM_ACTIVE_KEY = "simijel_invoice_watermark_active";
 
+  const inpWm = document.getElementById("inpWatermarkFile");
+  const btnRemoveWm = document.getElementById("btnRemoveWatermark");
+  const chkWm = document.getElementById("chkWatermarkActive");
+  const previewWm = document.getElementById("previewWatermark");
+
+  function syncWatermarkUI() {
+    const src = localStorage.getItem(WM_KEY) || "";
+    const active = localStorage.getItem(WM_ACTIVE_KEY) === "1";
+    if (chkWm) chkWm.checked = active;
+    if (previewWm) {
+      if (src) {
+        previewWm.src = src;
+        previewWm.classList.remove("hidden");
+      } else {
+        previewWm.src = "";
+        previewWm.classList.add("hidden");
+      }
+    }
+  }
+
+  function applyInvoiceWatermark() {
+    const src = localStorage.getItem(WM_KEY) || "";
+    const active = localStorage.getItem(WM_ACTIVE_KEY) === "1";
+    document.querySelectorAll(".invoice-watermark-img").forEach(el => el.remove());
+    if (!src || !active) return;
+
+    // Cari kotak tabel DESKRIPSI di dalam modal Invoice
+    const candidates = Array.from(document.querySelectorAll("div")).filter(box => {
+      const txt = box.textContent || "";
+      return (
+        txt.includes("DESKRIPSI") &&
+        txt.includes("Total Pembayaran") &&
+        !txt.includes("DOKUMENTASI FOTO") &&
+        box.offsetHeight >= 100 &&
+        box.offsetHeight <= 900
+      );
+    });
+
+    const target = candidates.sort((a, b) => a.innerHTML.length - b.innerHTML.length)[0];
+    if (!target) return;
+
+    if (getComputedStyle(target).position === "static") {
+      target.style.position = "relative";
+    }
+    const img = document.createElement("img");
+    img.src = src;
+    img.alt = "Watermark";
+    img.className = "invoice-watermark-img";
+    target.appendChild(img);
+  }
+
+  if (inpWm) {
+    inpWm.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        localStorage.setItem(WM_KEY, reader.result);
+        localStorage.setItem(WM_ACTIVE_KEY, "1");
+        syncWatermarkUI();
+        applyInvoiceWatermark();
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  if (btnRemoveWm) {
+    btnRemoveWm.addEventListener("click", () => {
+      localStorage.removeItem(WM_KEY);
+      localStorage.setItem(WM_ACTIVE_KEY, "0");
+      if (inpWm) inpWm.value = "";
+      syncWatermarkUI();
+      applyInvoiceWatermark();
+    });
+  }
+
+  if (chkWm) {
+    chkWm.addEventListener("change", () => {
+      localStorage.setItem(WM_ACTIVE_KEY, chkWm.checked ? "1" : "0");
+      applyInvoiceWatermark();
+    });
+  }
+
+  syncWatermarkUI();
+  const wmObserver = new MutationObserver(() => applyInvoiceWatermark());
+  wmObserver.observe(document.body, { childList: true, subtree: true });
 </script>
   
 <style>
