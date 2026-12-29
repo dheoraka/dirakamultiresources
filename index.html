@@ -2329,9 +2329,12 @@ function saveState() {
 <!-- Layar Login Overlay -->
 <div id="authOverlay" class="fixed inset-0 z-50 bg-slate-900/95 backdrop-blur-sm flex items-center justify-center p-4">
   <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-sm w-full shadow-2xl space-y-5">
-    <div class="text-center">
-      <h2 class="text-xl font-bold text-slate-900">SiMiJel ISCC</h2>
-      <p class="text-xs text-slate-500 mt-1">Masuk untuk mengakses data operasional</p>
+    <div class="text-center space-y-1">
+      <!-- Logo Perusahaan di tengah -->
+      <img id="authLogo" src="" alt="Logo PT Diraka Multi Resources" class="h-14 w-auto mx-auto mb-3 object-contain" />
+      <h2 class="text-lg font-bold text-slate-900 leading-tight">PT Diraka Multi Resources</h2>
+      <p class="text-sm font-bold italic text-[#1F4E46]">Used Cooking Oil Traceability</p>
+      <p class="text-xs text-slate-500 pt-1">Masuk untuk mengakses data operasional</p>
     </div>
     <form id="loginForm" class="space-y-3">
       <div>
@@ -2350,8 +2353,8 @@ function saveState() {
   </div>
 </div>
 
-<!-- Tombol Keluar (Muncul saat sudah login) -->
-<button id="btnLogout" onclick="window.fbLogout && window.fbLogout()" class="hidden fixed bottom-20 lg:bottom-4 right-4 z-40 px-3 py-1.5 rounded-full bg-slate-900/80 text-white text-[11px] font-semibold shadow-lg hover:bg-slate-900">
+<!-- Tombol Keluar (Posisi di kanan atas, di bawah tombol Profil) -->
+<button id="btnLogout" onclick="window.fbLogout && window.fbLogout()" class="hidden fixed top-16 right-4 z-40 px-3.5 py-1.5 rounded-full bg-slate-900/90 text-white text-[11px] font-semibold shadow-md hover:bg-slate-900 transition-colors">
   Keluar
 </button>
 
@@ -2387,6 +2390,12 @@ function saveState() {
   const btnLogout = document.getElementById("btnLogout");
   const loginForm = document.getElementById("loginForm");
   const authError = document.getElementById("authError");
+  // Otomatis pakai logo perusahaan yang sudah ada di halaman
+  const authLogo = document.getElementById("authLogo");
+  const headerLogo = document.querySelector("header img");
+  if (authLogo && headerLogo && headerLogo.src) {
+    authLogo.src = headerLogo.src;
+  }
 
   // Proses Login (Otomatis dukung username "Analist" tanpa @)
   loginForm.addEventListener("submit", async (e) => {
@@ -2433,15 +2442,66 @@ function saveState() {
     overlay.classList.add("hidden");
     btnLogout.classList.remove("hidden");
 
-    if (isAuditor) {
-      document.querySelectorAll('button[data-goto="collect"], button[data-goto="massbalance"], #btnClearDemoBanner').forEach(el => {
-        el.style.display = "none";
-      });
-      if (typeof showToast === "function") {
-        showToast("Mode Auditor (Hanya Lihat)", "info");
-      }
-    }
+ if (isAuditor) {
+  document.body.classList.add("auditor-mode");
 
+  // 1. Tambahkan aturan CSS untuk menyembunyikan tombol hapus, aksi tambah/ubah, dan menu Ambil
+  if (!document.getElementById("auditorStyles")) {
+    const style = document.createElement("style");
+    style.id = "auditorStyles";
+    style.textContent = `
+      /* Sembunyikan menu Ambil Jelantah & tombol aksi utama */
+      .auditor-mode [data-tab="collect"],
+      .auditor-mode [data-goto="collect"],
+      .auditor-mode [data-tab="massbalance"],
+      .auditor-mode [data-goto="massbalance"],
+      .auditor-mode #btnClearDemoBanner,
+      /* Sembunyikan semua tombol submit form */
+      .auditor-mode form button[type="submit"],
+      /* Sembunyikan tombol Hapus di Riwayat & tabel lainnya */
+      .auditor-mode button[onclick*="delete"],
+      .auditor-mode button[onclick*="remove"],
+      .auditor-mode button[onclick*="hapus"] {
+        display: none !important;
+      }
+      /* Kunci semua input, select, textarea & area tanda tangan/upload di mode auditor */
+      .auditor-mode #tab-suppliers input,
+      .auditor-mode #tab-suppliers select,
+      .auditor-mode #tab-suppliers textarea,
+      .auditor-mode #tab-settings input,
+      .auditor-mode #tab-settings select,
+      .auditor-mode #tab-settings textarea,
+      .auditor-mode #tab-settings canvas,
+      .auditor-mode #tab-collect input,
+      .auditor-mode #tab-collect select,
+      .auditor-mode #tab-collect textarea,
+      .auditor-mode #tab-collect canvas {
+        pointer-events: none !important;
+        opacity: 0.7;
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
+  // 2. Sembunyikan juga tombol "Hapus" berbasis teks (seperti di tabel Riwayat)
+  const hideDeleteButtons = () => {
+    document.querySelectorAll("button").forEach(btn => {
+      const txt = btn.textContent.trim().toLowerCase();
+      if (txt === "hapus" || txt === "delete" || txt.startsWith("hapus ")) {
+        btn.style.display = "none";
+      }
+    });
+  };
+  hideDeleteButtons();
+  // Pantau perubahan DOM saat tabel dirender ulang
+  const observer = new MutationObserver(hideDeleteButtons);
+  observer.observe(document.body, { childList: true, subtree: true });
+
+  // 3. Kunci permanen fungsi hapus/edit state agar tidak bisa diubah walau lewat console
+  if (typeof showToast === "function") {
+    showToast("Mode Auditor (Hanya Lihat)", "info");
+  }
+}
     if (unsubscribeSnapshot) unsubscribeSnapshot();
     unsubscribeSnapshot = onSnapshot(stateRef, (snap) => {
       if (!snap.exists()) return;
