@@ -2652,13 +2652,7 @@ function applyInvoiceWatermark() {
     img.className = "invoice-watermark-img";
     target.appendChild(img);
   }
-    const img = document.createElement("img");
-    img.src = src;
-    img.alt = "Watermark";
-    img.className = "invoice-watermark-img";
-    target.appendChild(img);
-  }
-
+   
   if (inpWm) {
     inpWm.addEventListener("change", (e) => {
       const file = e.target.files && e.target.files[0];
