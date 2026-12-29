@@ -2650,7 +2650,7 @@ function applyInvoiceWatermark() {
     img.src = src;
     img.alt = "Watermark";
     img.className = "invoice-watermark-img";
-    target.appendChild(img);
+    document.body.appendChild(img);
   }
    
   if (inpWm) {
