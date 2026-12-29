@@ -1199,6 +1199,7 @@
 
     function saveState() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+        if (window.syncToFirebase) window.syncToFirebase(state);
       catch (e) { showToast('Penyimpanan penuh. Lakukan backup JSON.', 'error'); }
     }
 
@@ -2263,19 +2264,14 @@
     switchTab('dashboard');
     renderAll();
   </script>
-  <script type="module">
+<script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
   import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
   import {
     getFirestore,
-    collection,
     doc,
     setDoc,
-    addDoc,
-    deleteDoc,
-    onSnapshot,
-    query,
-    orderBy
+    onSnapshot
   } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
   const firebaseConfig = {
@@ -2288,16 +2284,49 @@
     measurementId: "G-RLRE761X54"
   };
 
-  // Inisialisasi Firebase & Firestore
   const app = initializeApp(firebaseConfig);
   const analytics = getAnalytics(app);
   const db = getFirestore(app);
+  const stateRef = doc(db, "simijel_data", "main_state");
 
-  // Jadikan fungsi tersedia secara global agar mudah dipanggil oleh script aplikasi Anda
+  let isUpdatingFromCloud = false;
+
+  // Fungsi kirim perubahan lokal ke Firebase
+  window.syncToFirebase = async (currentState) => {
+    if (isUpdatingFromCloud) return;
+    try {
+      await setDoc(stateRef, {
+        payload: JSON.stringify(currentState),
+        updatedAt: new Date().toISOString()
+      });
+    } catch (e) {
+      console.error("Gagal sinkron ke Firebase:", e);
+    }
+  };
+
+  // Fungsi terima perubahan real-time dari Firebase ke semua device
+  onSnapshot(stateRef, (snap) => {
+    if (!snap.exists()) return;
+    const data = snap.data();
+    if (!data || !data.payload) return;
+
+    const currentLocal = localStorage.getItem(STORAGE_KEY);
+    if (currentLocal === data.payload) return;
+
+    isUpdatingFromCloud = true;
+    localStorage.setItem(STORAGE_KEY, data.payload);
+    if (typeof loadState === "function") {
+      state = loadState();
+    }
+    if (typeof renderAll === "function") {
+      renderAll();
+    }
+    setTimeout(() => { isUpdatingFromCloud = false; }, 300);
+  });
+
   window.fbDB = db;
-  window.fbTools = { collection, doc, setDoc, addDoc, deleteDoc, onSnapshot, query, orderBy };
-
-  console.log("Firebase Firestore terhubung ke:", firebaseConfig.projectId);
+  console.log("Sinkronisasi real-time SiMiJel aktif!");
+</script>
 </script>
 </body>
 </html>
