@@ -2263,5 +2263,41 @@
     switchTab('dashboard');
     renderAll();
   </script>
+  <script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+  import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
+  import {
+    getFirestore,
+    collection,
+    doc,
+    setDoc,
+    addDoc,
+    deleteDoc,
+    onSnapshot,
+    query,
+    orderBy
+  } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyA8VSM6K0G_SNfVDYg_9eacvGOwoU3x-YM",
+    authDomain: "dirakamultiresources.firebaseapp.com",
+    projectId: "dirakamultiresources",
+    storageBucket: "dirakamultiresources.firebasestorage.app",
+    messagingSenderId: "802622257295",
+    appId: "1:802622257295:web:1f511ef1135aa4a1d118fa",
+    measurementId: "G-RLRE761X54"
+  };
+
+  // Inisialisasi Firebase & Firestore
+  const app = initializeApp(firebaseConfig);
+  const analytics = getAnalytics(app);
+  const db = getFirestore(app);
+
+  // Jadikan fungsi tersedia secara global agar mudah dipanggil oleh script aplikasi Anda
+  window.fbDB = db;
+  window.fbTools = { collection, doc, setDoc, addDoc, deleteDoc, onSnapshot, query, orderBy };
+
+  console.log("Firebase Firestore terhubung ke:", firebaseConfig.projectId);
+</script>
 </body>
 </html>
