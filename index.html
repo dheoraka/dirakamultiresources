@@ -1202,7 +1202,6 @@ function saveState() {
   catch (e) { showToast('Penyimpanan penuh. Lakukan backup JSON.', 'error'); }
   if (window.syncToFirebase) window.syncToFirebase(state);
 }
-    }
 
     // ==================== DATE FORMATTER (STRICT dd/mm/yyyy hh:mm) ====================
     function pad2(n) { return String(n).padStart(2, '0'); }
