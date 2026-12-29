@@ -1197,10 +1197,11 @@
 
     let state = loadState();
 
-    function saveState() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
-        if (window.syncToFirebase) window.syncToFirebase(state);
-      catch (e) { showToast('Penyimpanan penuh. Lakukan backup JSON.', 'error'); }
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  catch (e) { showToast('Penyimpanan penuh. Lakukan backup JSON.', 'error'); }
+  if (window.syncToFirebase) window.syncToFirebase(state);
+}
     }
 
     // ==================== DATE FORMATTER (STRICT dd/mm/yyyy hh:mm) ====================
