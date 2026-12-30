@@ -12,7 +12,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+ <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -95,11 +96,37 @@
       box-shadow: 0 0 0 3px rgba(31, 78, 70, 0.1);
       outline: none;
     }
-    @media print {
-      .no-print { display: none !important; }
-      body { background: #FFFFFF !important; }
-      .print-only { display: block !important; }
-    }
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 8mm;
+  }
+
+  body {
+    background: #FFFFFF !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .no-print, header, nav, #demoBanner, #globalFilterBar {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  /* Pastikan konten utama tidak terpotong ke halaman 2 */
+  #fin-psak, #tab-dashboard {
+    box-shadow: none !important;
+    border: none !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+}
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -650,6 +677,9 @@
           <button type="button" id="btnPrintFinance" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold">
             <i data-lucide="printer" class="w-3.5 h-3.5"></i> Cetak PDF
           </button>
+          <button type="button" id="btnShareWaPdf" class="no-print inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-green-600 hover:bg-green-700 text-white text-xs font-semibold transition-colors">
+  <i data-lucide="share-2" class="w-3.5 h-3.5"></i> Kirim WA + PDF
+</button>
         </div>
       </div>
 
@@ -2779,6 +2809,68 @@ img[alt="TTD Pengepul"] {
     print-color-adjust: exact;
   }
 }
-</style>
+2812   </style>
+
+       <script>
+       // Fungsi Kirim Ringkasan + Lampiran PDF (1 Halaman A4 Landskap)
+       document.addEventListener('DOMContentLoaded', () => {
+         const btnWa = document.getElementById('btnShareWaPdf');
+         if (!btnWa) return;
+
+         btnWa.addEventListener('click', async () => {
+           const elemenTarget = document.getElementById('fin-psak') || document.getElementById('tab-dashboard');
+           if (!elemenTarget) return;
+
+           const namaFile = 'Laporan-PT-Diraka-Multi-Resources.pdf';
+           const opsiPdf = {
+             margin: [6, 6, 6, 6],
+             filename: namaFile,
+             image: { type: 'jpeg', quality: 0.98 },
+             html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
+             jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' },
+             pagebreak: { mode: ['avoid-all'] }
+           };
+
+           const teksRingkasan = [
+             '*PT Diraka Multi Resources — Ringkasan Laporan*',
+             `Stok Tersedia: ${document.getElementById('kpiStockL')?.innerText || '-'}`,
+             `Saldo Kas: ${document.getElementById('kpiCashHero')?.innerText || '-'}`,
+             '',
+             'File PDF lengkap (1 halaman) terlampir.'
+           ].join('\n');
+
+           const teksAsli = btnWa.innerHTML;
+           btnWa.innerHTML = 'Memproses PDF...';
+           btnWa.disabled = true;
+
+           try {
+             const pdfBlob = await html2pdf().set(opsiPdf).from(elemenTarget).outputPdf('blob');
+             const filePdf = new File([pdfBlob], namaFile, { type: 'application/pdf' });
+
+             if (navigator.canShare && navigator.canShare({ files: [filePdf] })) {
+               await navigator.share({
+                 title: 'Laporan PT Diraka Multi Resources',
+                 text: teksRingkasan,
+                 files: [filePdf]
+               });
+             } else {
+               const url = URL.createObjectURL(pdfBlob);
+               const a = document.createElement('a');
+               a.href = url;
+               a.download = namaFile;
+               a.click();
+               URL.revokeObjectURL(url);
+
+               window.open(`https://wa.me/?text=${encodeURIComponent(teksRingkasan)}`, '_blank');
+             }
+           } catch (err) {
+             console.error('Gagal membuat/membagikan PDF:', err);
+           } finally {
+             btnWa.innerHTML = teksAsli;
+             btnWa.disabled = false;
+           }
+         });
+       });
+       </script>
 </body>
 </html>
