@@ -636,7 +636,7 @@
           <div class="flex items-center gap-3">
             <div id="psakLogoBox" class="shrink-0"></div>
             <div>
-              <h3 id="psakCompany" class="text-base font-bold text-slate-900">PT Diraka Multi Energi</h3>
+              <h3 id="psakCompany" class="text-base font-bold text-slate-900">PT Diraka Multi Resources</h3>
               <p class="text-xs font-semibold text-calm-700">LAPORAN LABA RUGI — STANDAR PSAK 118 (FORMAT DJP)</p>
               <p id="psakPeriodText" class="text-[11px] text-slate-400">Periode: Semua Transaksi</p>
             </div>
@@ -1367,7 +1367,7 @@ function saveState() {
     // ==================== SYNCED BRANDING (LOGO, FAVICON, SIGNATURE, STAMP) ====================
     function renderBranding() {
       const s = state.settings;
-      document.getElementById('headerCompanyName').textContent = s.company || 'PT Diraka Multi Energi';
+      document.getElementById('headerCompanyName').textContent = s.company || 'PT Diraka Multi Resources';
 
       const mainLogo = document.getElementById('headerLogoMain');
       const badgeLogo = document.getElementById('headerLogoBadge');
@@ -1679,7 +1679,7 @@ function saveState() {
     function renderFinance() {
       const f = getFilteredData();
       const fin = computeFinancials(f.collections, f.dispatches, f.cashTxs);
-      document.getElementById('psakCompany').textContent = state.settings.company || 'PT Diraka Multi Energi';
+      document.getElementById('psakCompany').textContent = state.settings.company || 'PT Diraka Multi Resources';
 
       // PSAK 118 Table
       const row = (label, amt, cls = '', indent = false) => `
@@ -2152,7 +2152,7 @@ function saveState() {
       e.preventDefault();
       state.settings = {
         ...state.settings,
-        company: document.getElementById('setCompany').value.trim() || 'PT Diraka Multi Energi',
+        company: document.getElementById('setCompany').value.trim() || 'PT Diraka Multi Resources',
         isccId: document.getElementById('setIsccId').value.trim(),
         npwp: document.getElementById('setNpwp').value.trim(),
         pic: document.getElementById('setPic').value.trim(),
