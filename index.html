@@ -2885,19 +2885,8 @@ document.addEventListener('click', async (e) => {
   const total = d.volume * d.pricePerL;
   const tglRapi = d.datetime ? d.datetime.replace('T', ' ') : '-';
 
-// Fungsi bantu: hanya terima src gambar yang benar-benar valid (base64 atau URL)
-  const getValidImgSrc = (el) => {
-    if (!el) return '';
-    const img = el.tagName === 'IMG' ? el : el.querySelector?.('img');
-    const raw = img?.getAttribute('src') || img?.src || '';
-    return (raw.startsWith('data:image/') || raw.startsWith('http')) ? raw : '';
-  };
-
-  // 1. LOGO POJOK KIRI ATAS (Watermark Invoice)
-  const watermarkSrc =
-    getValidImgSrc(document.getElementById('previewWatermark')) ||
-    getValidImgSrc(document.getElementById('PreviewWatermark'));
-
+// 1. LOGO POJOK KIRI ATAS (Langsung dari state.settings.logoDataUrl)
+  const watermarkSrc = s.logoDataUrl || '';
   const logoSjHtml = watermarkSrc
     ? `<img src="${watermarkSrc}" style="width:100%; height:100%; object-fit:contain;" />`
     : `<svg width="28" height="28" viewBox="0 0 24 24" fill="none">
@@ -2905,15 +2894,17 @@ document.addEventListener('click', async (e) => {
          <path d="M12 7.8C12 7.8 8.9 11.4 8.9 13.7C8.9 15.4 10.3 16.8 12 16.8C13.7 16.8 15.1 15.4 15.1 13.7C15.1 11.4 12 7.8 12 7.8Z" fill="#B47B2B"/>
        </svg>`;
 
-  // 2. STEMPEL & TANDA TANGAN (Profil Perusahaan)
-  const stampSrc = getValidImgSrc(document.getElementById('companyStampPreview'));
-  const sigSrc = getValidImgSrc(document.getElementById('collectorSigPreview'));
+  // 2. STEMPEL & TANDA TANGAN (Langsung dari state.settings)
+  const stampSrc = s.companyStamp || '';
+  const sigSrc = s.CollectorSignature || '';
 
   const stampHtml = stampSrc
     ? `<img src="${stampSrc}" style="position:absolute; width:68px; height:68px; object-fit:contain; opacity:0.82; left:50%; top:2px; transform:translateX(-50%); pointer-events:none;" />`
     : '';
 
   const sigHtml = sigSrc
+    ? `<img src="${sigSrc}" style="position:relative; z-index:2; height:54px; max-width:160px; object-fit:contain; margin:0 auto;" />`
+    : '';
     ? `<img src="${sigSrc}" style="position:relative; z-index:2; height:54px; max-width:160px; object-fit:contain; margin:0 auto;" />`
     : '';
   
