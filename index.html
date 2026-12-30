@@ -2617,40 +2617,35 @@ function applyInvoiceWatermark() {
     document.querySelectorAll(".invoice-watermark-img").forEach(el => el.remove());
     if (!src || !active) return;
 
-    // Cari elemen tabel deskripsi Invoice (tidak sensitif huruf besar/kecil)
-    let target = null;
-    const tables = document.querySelectorAll("table");
-    for (const tbl of tables) {
+    // Cari tabel Deskripsi hanya jika modal/pratinjau Invoice sedang terbuka
+    let table = null;
+    for (const tbl of document.querySelectorAll("table")) {
       const t = (tbl.textContent || "").toLowerCase();
-      if (t.includes("deskripsi") || t.includes("minyak jelantah")) {
-        target = tbl.parentElement || tbl;
-        break;
+      // Pastikan ini tabel Invoice (bukan tabel "Transaksi Pengambilan Terbaru" di Beranda)
+      if (t.includes("deskripsi") && (t.includes("subtotal") || t.includes("jumlah") || t.includes("harga") || t.includes("minyak jelantah"))) {
+        if (tbl.offsetParent !== null) {
+          table = tbl;
+          break;
+        }
       }
     }
+    if (!table) return;
 
-    // Cadangan jika area deskripsi tidak memakai tag <table>
-    if (!target) {
-      const blocks = Array.from(document.querySelectorAll("div")).filter(box => {
-        const t = (box.textContent || "").toLowerCase();
-        return (
-          t.includes("minyak jelantah") &&
-          t.includes("total pembayaran") &&
-          box.offsetHeight >= 80 &&
-          box.offsetHeight <= 600
-        );
-      });
-      target = blocks.sort((a, b) => a.innerHTML.length - b.innerHTML.length)[0];
+    // Tempelkan ke pembungkus di LUAR overflow-x-auto agar tidak terpotong
+    let target = table.parentElement;
+    if (target && target.classList.contains("overflow-x-auto") && target.parentElement) {
+      target = target.parentElement;
     }
-
     if (!target) return;
 
-    // Pastikan watermark tampil di tengah & berada di atas background putih
-    target.style.position = "relative";
+    if (getComputedStyle(target).position === "static") {
+      target.style.position = "relative";
+    }
     const img = document.createElement("img");
     img.src = src;
     img.alt = "Watermark";
     img.className = "invoice-watermark-img";
-    document.body.appendChild(img);
+    target.appendChild(img);
   }
    
   if (inpWm) {
@@ -2703,22 +2698,21 @@ wmObserver.observe(document.body, { childList: true, subtree: true });
   
 <style>
 .invoice-watermark-img {
-  position: fixed !important;
-  top: 50% !important;
-  left: 50% !important;
-  transform: translate(-50%, -50%) !important;
-  width: 200px !important;
-  max-width: 60vw !important;
-  max-height: 200px !important;
-  object-fit: contain !important;
-  opacity: 0.25 !important;
-  pointer-events: none !important;
-  z-index: 9999 !important;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 220px;
+  max-width: 55%;
+  max-height: 200px;
+  object-fit: contain;
+  opacity: 0.14;
+  pointer-events: none;
+  z-index: 10;
 }
 @media print {
   .invoice-watermark-img {
-    position: fixed !important;
-    opacity: 0.18 !important;
+    opacity: 0.12;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
