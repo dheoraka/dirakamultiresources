@@ -316,14 +316,6 @@
           </div>
         </div>
       </div>
-
-// Transaksi Penjualan Terbaru (sinkron langsung dengan data Mass Balance / Pengiriman Keluar)
-      const recentSalesEl = document.getElementById('recentSalesBody');
-      if (recentSalesEl) {
-        const salesData = (f.dispatches || f.shipments || f.sales || []);
-        const recentSales = [...salesData].reverse().slice(0, 5);
-        recentSalesEl.innerHTML = recentSales.length === 0
-          ? `<tr><td colspan="5" class="px-6 py-8 text-center text-slate-400 text-xs">Tidak ada data penjualan pada periode ini.</td></tr>`
 <!-- Transaksi Pembelian Terbaru -->
 <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-soft">
   <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
