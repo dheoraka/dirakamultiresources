@@ -1747,7 +1747,10 @@ if (recentEl) recentEl.innerHTML = recent.length === 0
             <td class="px-4 py-3.5 text-xs font-bold text-right tabular-nums">${fmtNum(x.volume, 1)} L</td>
             <td class="px-4 py-3.5 text-xs text-right tabular-nums text-slate-500">${fmtRp(x.pricePerL)}</td>
             <td class="px-4 py-3.5 text-xs font-bold text-right tabular-nums text-calm-700">${fmtRp(x.volume * x.pricePerL)}</td>
-            <td class="px-5 py-3.5 text-right"><button data-del-disp="${esc(x.id)}" class="text-xs text-slate-400 hover:text-red-600">Hapus</button></td>
+          <td class="px-5 py-3.5 text-right whitespace-nowrap">
+  <button data-pdf-disp="${esc(x.id)}" class="text-xs font-semibold text-calm-700 hover:underline mr-3">PDF / Surat Jalan</button>
+  <button data-del-disp="${esc(x.id)}" class="text-xs text-slate-400 hover:text-red-600">Hapus</button>
+</td>
           </tr>`).join('');
     }
 
@@ -2871,6 +2874,18 @@ img[alt="TTD Pengepul"] {
            }
          });
        });
+         document.addEventListener('click', async (e) => {
+  const btn = e.target.closest('[data-pdf-disp]');
+  if (!btn) return;
+  const d = (state.dispatches || []).find(x => x.id === btn.getAttribute('data-pdf-disp'));
+  if (!d) return;
+  const perusahaan = state.settings?.company || 'PT Diraka Multi Resources';
+  const total = d.volume * d.pricePerL;
+  const box = document.createElement('div');
+  box.style.padding = '24px';
+  box.innerHTML = `<h2>${perusahaan}</h2><p><b>No. SJ:</b> ${d.id} | <b>Tanggal:</b> ${d.datetime || '-'}</p><table border="1" cellpadding="8" style="width:100%;border-collapse:collapse;"><tr><th>Pembeli</th><th>Volume</th><th>Harga/L</th><th>Total</th></tr><tr><td>${d.buyer}</td><td>${fmtNum(d.volume,1)} L</td><td>${fmtRp(d.pricePerL)}</td><td><b>${fmtRp(total)}</b></td></tr></table>`;
+  await html2pdf().set({ margin: 10, filename: `Surat-Jalan-${d.id}.pdf`, jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' } }).from(box).save();
+});
        </script>
 </body>
 </html>
