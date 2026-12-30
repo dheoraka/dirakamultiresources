@@ -1513,9 +1513,8 @@ function saveState() {
       // Recent Table (strict dd/mm/yyyy hh:mm)
 const recentEl = document.getElementById('recentTableBody');
 if (recentEl) recentEl.innerHTML = recent.length === 0
-if (recentEl) recentEl.innerHTML = recent.length === 0
-        ? `<tr><td colspan="6" class="px-6 py-8 text-center text-slate-400 text-xs">Tidak ada data pada periode ini.</td></tr>`
-        : recent.map(c => `
+  ? ...
+  : recent.map(...).join('');
           <tr class="hover:bg-slate-50/70">
             <td class="px-5 py-3.5 font-mono text-[11px] font-semibold text-calm-700 whitespace-nowrap">${esc(c.id)}</td>
             <td class="px-4 py-3.5 text-xs text-slate-500 tabular-nums whitespace-nowrap">${esc(formatDateTimeID(c.datetime))}</td>
@@ -2743,62 +2742,5 @@ img[alt="TTD Pengepul"] {
   }
 }
 </style>
-<script>
-  (function () {
-    function fmtRp(n) {
-      return "Rp " + Number(n || 0).toLocaleString("id-ID");
-    }
-    function fmtNum(n) {
-      return Number(n || 0).toLocaleString("id-ID", { maximumFractionDigits: 2 });
-    }
-    function renderRecentSales() {
-      const tbody = document.getElementById("recentSalesBody");
-      if (!tbody) return;
-
-      // Ambil daftar penjualan/pengiriman dari state/localStorage yang dipakai aplikasi
-      let sales = [];
-      try {
-        const raw = localStorage.getItem("dmr_state") || localStorage.getItem("dme_state") || localStorage.getItem("simijel_state");
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          sales = parsed.sales || parsed.shipments || parsed.outbound || [];
-        }
-      } catch (e) {}
-
-      // Urutkan dari yang terbaru, maksimal 5 baris
-      const rows = (Array.isArray(sales) ? [...sales] : [])
-        .sort((a, b) => new Date(b.date || b.tanggal || 0) - new Date(a.date || a.tanggal || 0))
-        .slice(0, 5);
-
-      if (!rows.length) {
-        tbody.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-slate-400">Belum ada transaksi penjualan. Klik <strong>Jual / Kirim</strong> untuk mencatat.</td></tr>';
-        return;
-      }
-
-      tbody.innerHTML = rows.map(item => {
-        const tgl = item.date || item.tanggal || "-";
-        const buyer = item.buyer || item.pembeli || item.customer || "-";
-        const vol = item.volumeL || item.volume || item.liter || 0;
-        const total = item.total || item.totalRp || item.amount || (vol * (item.price || item.harga || 0));
-        const status = item.status || "Selesai";
-        return `
-          <tr class="hover:bg-slate-50/70 transition-colors">
-            <td class="py-3 pr-3 whitespace-nowrap text-slate-600 tabular-nums">${tgl}</td>
-            <td class="py-3 pr-3 font-semibold text-slate-800">${buyer}</td>
-            <td class="py-3 pr-3 text-right tabular-nums text-slate-700">${fmtNum(vol)} L</td>
-            <td class="py-3 pr-3 text-right tabular-nums font-semibold text-calm-700">${fmtRp(total)}</td>
-            <td class="py-3 text-right">
-              <span class="inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold bg-calm-50 text-calm-700 border border-calm-100">${status}</span>
-            </td>
-          </tr>
-        `;
-      }).join("");
-    }
-
-    document.addEventListener("DOMContentLoaded", renderRecentSales);
-    setTimeout(renderRecentSales, 1000);
-    window.addEventListener("storage", renderRecentSales);
-  })();
-</script>
 </body>
 </html>
