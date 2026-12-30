@@ -2719,14 +2719,15 @@ wmObserver.observe(document.body, { childList: true, subtree: true });
 }
 /* Perbesar & sedikit tebalkan tanda tangan otomatis Collecting Point di Invoice & PDF */
 /* Perbesar & sedikit tebalkan HANYA tanda tangan otomatis Collecting Point */
+/* Atur proporsi & ketebalan HANYA tanda tangan otomatis Collecting Point */
 img[alt="TTD Pengepul"] {
-  transform: scale(1.25) !important;
+  transform: scale(1.15, 0.95) !important;
   transform-origin: center center !important;
   filter: contrast(1.4) drop-shadow(0.35px 0 0 #000) drop-shadow(-0.35px 0 0 #000) !important;
 }
 @media print {
   img[alt="TTD Pengepul"] {
-    transform: scale(1.25) !important;
+    transform: scale(1.15, 0.95) !important;
     filter: contrast(1.5) drop-shadow(0.4px 0 0 #000) drop-shadow(-0.4px 0 0 #000) !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
