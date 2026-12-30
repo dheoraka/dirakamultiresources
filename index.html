@@ -1260,7 +1260,7 @@ function saveState() {
     function nowLocalInput() { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); }
     function generateBatchId() {
       const ymd = new Date().toISOString().slice(0, 10).replace(/-/g, '');
-      return `DME-UCO-${ymd}-${String(state.collections.length + 1).padStart(3, '0')}`;
+      return `DMR-UCO-${ymd}-${String(state.collections.length + 1).padStart(3, '0')}`;
     }
     function showToast(msg, type = 'success') {
       const box = document.getElementById('toastBox');
@@ -2108,7 +2108,7 @@ function saveState() {
 
     document.getElementById('btnAddDispatch').addEventListener('click', () => {
       document.getElementById('dispDate').value = nowLocalInput();
-      document.getElementById('dispRef').value = `SJ-DME-${new Date().toISOString().slice(0, 7).replace('-', '')}-${String(state.dispatches.length + 1).padStart(2, '0')}`;
+      document.getElementById('dispRef').value = `SJ-DMR-${new Date().toISOString().slice(0, 7).replace('-', '')}-${String(state.dispatches.length + 1).padStart(2, '0')}`;
       document.getElementById('modalDispatch').classList.remove('hidden');
     });
     document.getElementById('dispVolume').addEventListener('input', () => {
