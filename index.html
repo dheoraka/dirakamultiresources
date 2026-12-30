@@ -2717,18 +2717,18 @@ wmObserver.observe(document.body, { childList: true, subtree: true });
     print-color-adjust: exact;
   }
 }
-/* Atur proporsi & ketebalan bolpoin tanda tangan HANYA untuk Collecting Point */
+/* Proporsi & ketajaman bolpoin HANYA untuk tanda tangan otomatis Collecting Point */
 img[alt="TTD Pengepul"] {
   max-width: none !important;
   transform: scale(1.55, 1.25) !important;
   transform-origin: center center !important;
-  filter: contrast(1.5) brightness(0.95) drop-shadow(0.15px 0 0 #111) drop-shadow(-0.15px 0 0 #111) !important;
+  filter: contrast(1.35) brightness(0.92) !important;
 }
 @media print {
   img[alt="TTD Pengepul"] {
     max-width: none !important;
     transform: scale(1.55, 1.25) !important;
-    filter: contrast(1.5) brightness(0.95) drop-shadow(0.15px 0 0 #111) drop-shadow(-0.15px 0 0 #111) !important;
+    filter: contrast(1.35) brightness(0.92) !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
