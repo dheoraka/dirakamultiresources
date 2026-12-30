@@ -2885,15 +2885,15 @@ document.addEventListener('click', async (e) => {
   const total = d.volume * d.pricePerL;
   const tglRapi = d.datetime ? d.datetime.replace('T', ' ') : '-';
 
-// 1. LOGO POJOK KIRI ATAS (Ambil dari semua kemungkinan sumber Watermark)
-  const wmEl = document.getElementById('previewWatermark');
-  const wmCardImg = wmEl?.tagName === 'IMG' ? wmEl : wmEl?.querySelector('img');
-  const watermarkSrc =
-    s.watermark || s.watermarkUrl || s.watermarkData || s.wm || s.logoWatermark || s.invoiceWatermark ||
-    (wmCardImg && wmCardImg.getAttribute('src') ? wmCardImg.src : '') ||
-    (wmEl && wmEl.getAttribute && wmEl.getAttribute('src') ? wmEl.src : '') || '';
-
+// 1. LOGO POJOK KIRI ATAS (Khusus ambil dari Watermark Invoice / id="previewWatermark")
+  const wmEl = document.getElementById('previewWatermark') || document.getElementById('PreviewWatermark');
+  const watermarkSrc = (wmEl && wmEl.getAttribute('src')) ? wmEl.src : '';
   const logoSjHtml = watermarkSrc
+    ? `<img src="${watermarkSrc}" style="width:100%; height:100%; object-fit:contain;" />`
+    : `<svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+         <path d="M12 2.5L4.5 5.8V11.3C4.5 16.2 7.7 20.3 12 21.6C16.3 20.3 19.5 16.2 19.5 11.3V5.8L12 2.5Z" stroke="#1F4E46" stroke-width="1.8" stroke-linejoin="round"/>
+         <path d="M12 7.8C12 7.8 8.9 11.4 8.9 13.7C8.9 15.4 10.3 16.8 12 16.8C13.7 16.8 15.1 15.4 15.1 13.7C15.1 11.4 12 7.8 12 7.8Z" fill="#B47B2B"/>
+       </svg>`;
     ? `<img src="${watermarkSrc}" style="width:100%; height:100%; object-fit:contain;" />`
     : `<svg width="28" height="28" viewBox="0 0 24 24" fill="none">
          <path d="M12 2.5L4.5 5.8V11.3C4.5 16.2 7.7 20.3 12 21.6C16.3 20.3 19.5 16.2 19.5 11.3V5.8L12 2.5Z" stroke="#1F4E46" stroke-width="1.8" stroke-linejoin="round"/>
