@@ -324,7 +324,60 @@
         const recentSales = [...salesData].reverse().slice(0, 5);
         recentSalesEl.innerHTML = recentSales.length === 0
           ? `<tr><td colspan="5" class="px-6 py-8 text-center text-slate-400 text-xs">Tidak ada data penjualan pada periode ini.</td></tr>`
-    </section>
+<!-- Transaksi Pembelian Terbaru -->
+<div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-soft">
+  <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+    <div>
+      <h3 class="text-sm sm:text-[15px] font-bold text-slate-900">Transaksi Pembelian Terbaru</h3>
+      <p class="text-xs text-slate-400">Riwayat pengambilan &amp; pembelian minyak jelantah dari supplier</p>
+    </div>
+    <button type="button" data-goto="history" class="text-xs font-semibold text-calm-700 hover:underline">
+      Lihat Semua →
+    </button>
+  </div>
+  <div class="overflow-x-auto">
+    <table class="w-full text-left border-collapse">
+      <thead>
+        <tr class="border-b border-slate-100 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          <th class="px-5 py-3">ID Transaksi</th>
+          <th class="px-4 py-3">Tanggal &amp; Jam</th>
+          <th class="px-4 py-3">Supplier</th>
+          <th class="px-4 py-3 text-right">Volume (L)</th>
+          <th class="px-4 py-3 text-right">Total (Rp)</th>
+          <th class="px-5 py-3 text-right">Aksi</th>
+        </tr>
+      </thead>
+      <tbody id="recentTableBody" class="divide-y divide-slate-100"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Transaksi Penjualan Terbaru -->
+<div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-soft">
+  <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+    <div>
+      <h3 class="text-sm sm:text-[15px] font-bold text-slate-900">Transaksi Penjualan Terbaru</h3>
+      <p class="text-xs text-slate-400">Riwayat pengiriman &amp; penjualan minyak jelantah keluar terbaru</p>
+    </div>
+    <button type="button" data-goto="massbalance" class="text-xs font-semibold text-calm-700 hover:underline">
+      Lihat Semua →
+    </button>
+  </div>
+  <div class="overflow-x-auto">
+    <table class="w-full text-left border-collapse">
+      <thead>
+        <tr class="border-b border-slate-100 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          <th class="px-5 py-3">No. Surat Jalan</th>
+          <th class="px-4 py-3">Tanggal</th>
+          <th class="px-4 py-3">Pembeli / Buyer</th>
+          <th class="px-4 py-3 text-right">Volume (L)</th>
+          <th class="px-5 py-3 text-right">Omzet (Rp)</th>
+        </tr>
+      </thead>
+      <tbody id="recentSalesBody" class="divide-y divide-slate-100"></tbody>
+    </table>
+  </div>
+</div>
 
     <!-- ==================== TAB 2: CATAT PENGAMBILAN ==================== -->
     <section id="tab-collect" class="hidden space-y-5">
