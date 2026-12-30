@@ -1512,9 +1512,9 @@ function saveState() {
 
       // Recent Table (strict dd/mm/yyyy hh:mm)
 const recentEl = document.getElementById('recentTableBody');
-if (recentEl) recentEl.innerHTML = recent.length === 0
-  ? ...
-  : recent.map(...).join('');
+      if (recentEl) recentEl.innerHTML = recent.length === 0
+        ? `<tr><td colspan="6" class="px-6 py-8 text-center text-slate-400 text-xs">Tidak ada data pada periode ini.</td></tr>`
+        : recent.map(c => `
           <tr class="hover:bg-slate-50/70">
             <td class="px-5 py-3.5 font-mono text-[11px] font-semibold text-calm-700 whitespace-nowrap">${esc(c.id)}</td>
             <td class="px-4 py-3.5 text-xs text-slate-500 tabular-nums whitespace-nowrap">${esc(formatDateTimeID(c.datetime))}</td>
