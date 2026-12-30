@@ -1533,8 +1533,9 @@ function saveState() {
       document.getElementById('drumVisualGrid').innerHTML = dh;
 
       // Recent Table (strict dd/mm/yyyy hh:mm)
+const recent = [...f.collections].reverse().slice(0, 5);
 const recentEl = document.getElementById('recentTableBody');
-      if (recentEl) recentEl.innerHTML = recent.length === 0
+if (recentEl) recentEl.innerHTML = recent.length === 0
         ? `<tr><td colspan="6" class="px-6 py-8 text-center text-slate-400 text-xs">Tidak ada data pada periode ini.</td></tr>`
         : recent.map(c => `
           <tr class="hover:bg-slate-50/70">
