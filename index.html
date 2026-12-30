@@ -2885,48 +2885,38 @@ document.addEventListener('click', async (e) => {
   const total = d.volume * d.pricePerL;
   const tglRapi = d.datetime ? d.datetime.replace('T', ' ') : '-';
 
-// 1. LOGO POJOK KIRI ATAS (Khusus ambil dari Watermark Invoice / id="previewWatermark")
-  const wmEl = document.getElementById('previewWatermark') || document.getElementById('PreviewWatermark');
-  const watermarkSrc = (wmEl && wmEl.getAttribute('src')) ? wmEl.src : '';
+// Fungsi bantu: hanya terima src gambar yang benar-benar valid (base64 atau URL)
+  const getValidImgSrc = (el) => {
+    if (!el) return '';
+    const img = el.tagName === 'IMG' ? el : el.querySelector?.('img');
+    const raw = img?.getAttribute('src') || img?.src || '';
+    return (raw.startsWith('data:image/') || raw.startsWith('http')) ? raw : '';
+  };
+
+  // 1. LOGO POJOK KIRI ATAS (Watermark Invoice)
+  const watermarkSrc =
+    getValidImgSrc(document.getElementById('previewWatermark')) ||
+    getValidImgSrc(document.getElementById('PreviewWatermark'));
+
   const logoSjHtml = watermarkSrc
     ? `<img src="${watermarkSrc}" style="width:100%; height:100%; object-fit:contain;" />`
     : `<svg width="28" height="28" viewBox="0 0 24 24" fill="none">
          <path d="M12 2.5L4.5 5.8V11.3C4.5 16.2 7.7 20.3 12 21.6C16.3 20.3 19.5 16.2 19.5 11.3V5.8L12 2.5Z" stroke="#1F4E46" stroke-width="1.8" stroke-linejoin="round"/>
          <path d="M12 7.8C12 7.8 8.9 11.4 8.9 13.7C8.9 15.4 10.3 16.8 12 16.8C13.7 16.8 15.1 15.4 15.1 13.7C15.1 11.4 12 7.8 12 7.8Z" fill="#B47B2B"/>
        </svg>`;
-    ? `<img src="${watermarkSrc}" style="width:100%; height:100%; object-fit:contain;" />`
-    : `<svg width="28" height="28" viewBox="0 0 24 24" fill="none">
-         <path d="M12 2.5L4.5 5.8V11.3C4.5 16.2 7.7 20.3 12 21.6C16.3 20.3 19.5 16.2 19.5 11.3V5.8L12 2.5Z" stroke="#1F4E46" stroke-width="1.8" stroke-linejoin="round"/>
-         <path d="M12 7.8C12 7.8 8.9 11.4 8.9 13.7C8.9 15.4 10.3 16.8 12 16.8C13.7 16.8 15.1 15.4 15.1 13.7C15.1 11.4 12 7.8 12 7.8Z" fill="#B47B2B"/>
-       </svg>`;
 
-  // 2. STEMPEL & TANDA TANGAN (Sinkron penuh dari Profil)
-  const stampEl = document.getElementById('companyStampPreview');
-  const stampCardImg = stampEl?.tagName === 'IMG' ? stampEl : stampEl?.querySelector('img');
-  const stampSrc =
-    s.stamp || s.stampData || s.companyStamp ||
-    (stampCardImg && stampCardImg.getAttribute('src') ? stampCardImg.src : '') ||
-    (stampEl && stampEl.getAttribute && stampEl.getAttribute('src') ? stampEl.src : '') || '';
-
-  const sigEl = document.getElementById('collectorSigPreview');
-  const sigCardImg = sigEl?.tagName === 'IMG' ? sigEl : sigEl?.querySelector('img');
-  const sigSrc =
-    s.signature || s.sig || s.ownerSig || s.companySig || s.collectorSig || s.ttd ||
-    (sigCardImg && sigCardImg.getAttribute('src') ? sigCardImg.src : '') ||
-    (sigEl && sigEl.getAttribute && sigEl.getAttribute('src') ? sigEl.src : '') || '';
+  // 2. STEMPEL & TANDA TANGAN (Profil Perusahaan)
+  const stampSrc = getValidImgSrc(document.getElementById('companyStampPreview'));
+  const sigSrc = getValidImgSrc(document.getElementById('collectorSigPreview'));
 
   const stampHtml = stampSrc
     ? `<img src="${stampSrc}" style="position:absolute; width:68px; height:68px; object-fit:contain; opacity:0.82; left:50%; top:2px; transform:translateX(-50%); pointer-events:none;" />`
-    : `<div style="position:absolute; left:50%; top:2px; transform:translateX(-50%) rotate(-12deg); border:2px solid rgba(31,78,70,0.55); border-radius:9999px; width:60px; height:60px; display:flex; flex-direction:column; align-items:center; justify-content:center; color:rgba(31,78,70,0.75); font-size:6.5px; font-weight:800; letter-spacing:0.3px;">
-         <span>PT DIRAKA</span>
-         <span style="border-top:1px solid rgba(31,78,70,0.5); border-bottom:1px solid rgba(31,78,70,0.5); padding:1px 3px; margin:1px 0; font-size:5.5px;">OFFICIAL</span>
-         <span>SERANG</span>
-       </div>`;
+    : '';
 
   const sigHtml = sigSrc
     ? `<img src="${sigSrc}" style="position:relative; z-index:2; height:54px; max-width:160px; object-fit:contain; margin:0 auto;" />`
     : '';
-
+  
   const box = document.createElement('div');
   box.style.width = '1020px';
   box.style.padding = '28px 36px 40px 36px';
@@ -3031,7 +3021,7 @@ document.addEventListener('click', async (e) => {
       </div>
     </div>
   `;
-
+await new Promise(r => setTimeout(r, 150));
   await html2pdf().set({
     margin: [6, 6, 8, 6],
     filename: `Surat-Jalan-${d.id}.pdf`,
